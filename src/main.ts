@@ -4,24 +4,35 @@ const nodeIdInput = document.getElementById('nodeid') as HTMLInputElement;
 
 nodeIdInput.value = Math.floor((Math.random() * 100)).toString();
 
-function log(msg: string) {
-  let pTag = document.createElement('p');
-  pTag.innerText = msg;
+document.getElementById('send-btn')!.addEventListener('click', () => {
+  let msg = `[MSG] ${nodeIdInput.value} disse ${msgInput.value}`;
+  send(msg);
+});
 
-  logParagraph.appendChild(pTag);
+function log(msg: string) {
+  logParagraph.innerHTML += `<p>${msg}</p>`;
 }
 
 function send(msg: string) {
   localStorage.setItem("message", msg);
 }
 
-document.getElementById('send-btn')!.addEventListener('click', () => {
-  let msg = `${nodeIdInput.value} said ${msgInput.value}`;
-  send(msg);
-});
-
 window.addEventListener("storage", function (event) {
   if (event.key === "message") {
-    log(`[RECEIVED] ${event.newValue}`);
+    // Tratar mensagem
+    let received = event.newValue!;
+    let receivedSplit = received!.split(" ");
+
+    // [MSG] {id} disse {string}
+    if (receivedSplit[0] === '[MSG]') {
+      log(received);
+
+      send(`[ACK] ${nodeIdInput.value} recebeu mensagem de ${receivedSplit[1]}`);
+    };
+
+    // [ACK] {id} recebeu mensagem de {id}
+    if (receivedSplit[0] === '[ACK]' && receivedSplit[5] === nodeIdInput.value) {
+      log(received);
+    }
   }
 });
